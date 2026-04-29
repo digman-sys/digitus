@@ -1,0 +1,987 @@
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Global Rights Defender - World Edition</title>
+    <style>
+      /* Золоті кільця навколо кнопки Сонця */
+      @keyframes gold-wave-navigator {
+        0% {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 0.8;
+        }
+        100% {
+          transform: translate(-50%, -50%) scale(2.5);
+          opacity: 0;
+        }
+      }
+
+      .sun-ring-nav {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 80px;
+        height: 80px;
+        border: 1px solid #ffd700;
+        border-radius: 50%;
+        pointer-events: none;
+        animation: gold-wave-navigator 3s infinite ease-out;
+      }
+
+      /* Сама кнопка "ВКЛЮЧИ СВІТЛО" */
+      .sun-button-nav {
+        position: relative;
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        border: 1px solid gold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        text-align: center;
+        background: rgba(0, 0, 0, 0.8);
+        box-shadow: 0 0 25px gold;
+        font-size: 10px;
+        font-weight: bold;
+        cursor: pointer;
+        z-index: 10;
+        transition: 0.4s;
+        margin-bottom: 30px;
+      }
+      .sun-button-nav:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 40px gold;
+      }
+      :root {
+        --neon-blue: #66ccff;
+        --gold: #ffcc00;
+        --main-blue: #007bff;
+      }
+      body,
+      html {
+        margin: 0;
+        padding: 0;
+        background: #000;
+        color: #fff;
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        font-family: "Inter", sans-serif;
+        touch-action: none;
+      }
+
+      #star-field {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background: radial-gradient(
+          ellipse at bottom,
+          #1b2735 0%,
+          #090a0f 100%
+        );
+      }
+      .star {
+        position: absolute;
+        background: white;
+        border-radius: 50%;
+        opacity: 0.8;
+        animation: moveUp linear infinite;
+      }
+      @keyframes moveUp {
+        from {
+          transform: translateY(110vh);
+          opacity: 0.2;
+        }
+        50% {
+          opacity: 1;
+        }
+        to {
+          transform: translateY(-10vh);
+          opacity: 0.2;
+        }
+      }
+
+      #lang-switcher {
+        position: fixed;
+        top: 15px;
+        right: 15px;
+        z-index: 200;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        width: 260px;
+      }
+      .lang-btn {
+        background: none;
+        border: none;
+        color: rgba(102, 204, 255, 0.3);
+        cursor: pointer;
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 4px;
+        transition: 0.3s;
+      }
+      .lang-btn.active {
+        color: var(--neon-blue);
+        text-shadow: 0 0 10px var(--neon-blue);
+      }
+
+      #stats-counter {
+        position: fixed;
+        bottom: 25px;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        z-index: 100;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 2.5px;
+        color: rgba(102, 204, 255, 0.35);
+        transition: opacity 0.5s;
+      }
+      #count-num {
+        color: var(--gold);
+        text-shadow: 0 0 10px var(--gold);
+        font-size: 13px;
+        margin-left: 5px;
+      }
+
+      #app {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+      }
+      .drop-anchor {
+        position: relative;
+        width: 230px;
+        height: 230px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #human-rights-logo {
+        width: 140px;
+        height: 140px;
+        filter: drop-shadow(0 0 35px var(--main-blue));
+        z-index: 10;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .loading #human-rights-logo {
+        animation: heart-pulse 0.8s infinite ease-in-out;
+      }
+      @keyframes heart-pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          filter: brightness(1) drop-shadow(0 0 35px var(--main-blue));
+        }
+        50% {
+          transform: scale(1.08);
+          filter: brightness(1.3) drop-shadow(0 0 55px var(--main-blue));
+        }
+      }
+
+      .progress-ring {
+        position: absolute;
+        transform: rotate(-90deg);
+      }
+      .progress-ring__circle {
+        stroke-dasharray: 628.3;
+        stroke-dashoffset: 628.3;
+        transition: stroke-dashoffset 3.2s linear;
+        stroke-linecap: round;
+      }
+      .loading .progress-ring__circle {
+        stroke-dashoffset: 0;
+      }
+
+      .ripple {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        border: 1px solid var(--neon-blue);
+        border-radius: 50%;
+        pointer-events: none;
+        animation: ripplePulse 2.5s cubic-bezier(0, 0.2, 0.8, 1) forwards;
+      }
+      @keyframes ripplePulse {
+        0% {
+          width: 100px;
+          height: 100px;
+          opacity: 1;
+        }
+        100% {
+          width: 850px;
+          height: 850px;
+          opacity: 0;
+        }
+      }
+
+      #flash {
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        opacity: 0;
+        z-index: 1000;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .star-birth {
+        background: radial-gradient(
+          circle,
+          #fff 0%,
+          rgba(102, 204, 255, 0.4) 70%,
+          transparent 100%
+        ) !important;
+      }
+      .star-birth::after {
+        content: "";
+        position: absolute;
+        width: 200%;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #fff, transparent);
+        animation: ray 1s ease-out;
+      }
+      @keyframes ray {
+        0% {
+          transform: scaleX(0);
+          opacity: 1;
+        }
+        100% {
+          transform: scaleX(1);
+          opacity: 0;
+        }
+      }
+
+      .instruction-text {
+        color: var(--neon-blue);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 700;
+        font-size: 11px;
+        margin-top: 50px;
+        text-shadow: 0 0 10px rgba(102, 204, 255, 0.4);
+        text-align: center;
+        line-height: 1.6;
+      }
+
+      #manifesto {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        width: 100%;
+        z-index: 20;
+      }
+      .line {
+        font-size: clamp(
+          0.9rem,
+          4vw,
+          1.7rem
+        ); /* Трохи зменшили для стабільності */
+        font-weight: 900;
+        color: var(--neon-blue);
+        text-shadow: 0 0 20px var(--neon-blue);
+        opacity: 0;
+        transform: translateY(20px);
+        margin: 12px auto;
+        text-transform: uppercase;
+        display: block;
+        max-width: 84%; /* Збільшили "безпечну зону" */
+        white-space: normal;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+        hyphens: auto; /* Магія переносу для німецької та довгих слів */
+        text-align: center;
+      }
+      .visible {
+        opacity: 1;
+        transform: translateY(0);
+        transition: 2.2s ease-out;
+      }
+
+      #footer-ui {
+        margin-top: 15px;
+        opacity: 0;
+        transition: 3s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .symbol-wrap {
+        position: relative;
+        width: 250px;
+        height: 180px;
+        margin-bottom: 5px;
+      }
+      .planet {
+        font-size: 7rem;
+        position: absolute;
+        top: 15px;
+        left: 55%;
+        transform: translateX(-50%);
+        z-index: 1;
+      }
+      .dove {
+        font-size: 6.5rem;
+        position: absolute;
+        top: -5px;
+        left: 42%;
+        transform: translateX(-50%);
+        z-index: 2;
+        filter: drop-shadow(0 0 35px white);
+      }
+
+      .restart-btn {
+        background: none;
+        border: 1.5px solid var(--gold);
+        color: var(--gold);
+        padding: 10px 28px;
+        border-radius: 50px;
+        cursor: pointer;
+        letter-spacing: 2px;
+        font-weight: 700;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 10px;
+        margin-bottom: 40px;
+        transition: all 0.4s ease;
+      }
+      .restart-btn:hover {
+        border-color: var(--neon-blue);
+        color: #000;
+        background: var(--neon-blue);
+        box-shadow: 0 0 30px var(--neon-blue);
+      }
+      .btn-drop-svg {
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+      }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+  </head>
+  <body>
+    <div id="star-field"></div>
+    <div id="flash"></div>
+    <div id="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('uk')">UK</button>
+      <button class="lang-btn" onclick="setLang('ru')">RU</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('de')">DE</button>
+      <button class="lang-btn" onclick="setLang('es')">ES</button>
+      <button class="lang-btn" onclick="setLang('zh')">ZH</button>
+      <button class="lang-btn" onclick="setLang('ja')">JA</button>
+      <button class="lang-btn" onclick="setLang('ar')">AR</button>
+    </div>
+    <div id="stats-counter">
+      Глобальних медитацій: <span id="count-num">45</span>
+    </div>
+
+    <div id="app">
+      <div
+        id="hand-container"
+        style="display: flex; flex-direction: column; align-items: center"
+      >
+        <div class="drop-anchor" id="ripple-anchor">
+          <svg class="progress-ring" width="230" height="230">
+            <circle
+              class="progress-ring__circle"
+              stroke="white"
+              stroke-width="3"
+              fill="transparent"
+              r="100"
+              cx="115"
+              cy="115"
+            />
+          </svg>
+          <svg id="human-rights-logo" viewBox="0 0 24 24" fill="#007BFF">
+            <path
+              d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"
+            ></path>
+          </svg>
+        </div>
+        <p class="instruction-text" id="instr">
+          ДОТОРКНИСЬ ДО МАЙБУТНЬОГО.<br />ПРИКЛАДИ ПАЛЕЦЬ І ТРИМАЙ.
+        </p>
+      </div>
+
+      <div id="manifesto">
+        <p class="line" id="l1">Я ВІЛЬНИЙ НЕ ВБИВАТИ</p>
+        <p class="line" id="l2">МОЯ МІСІЯ — ЩАСЛИВЕ МАЙБУТНЄ ДІТЕЙ ЗЕМЛІ</p>
+        <p class="line" id="l3">МІЙ ВИБІР — ЖИТТЯ, МІЙ ШЛЯХ — ЛЮБОВ</p>
+        <div id="footer-ui">
+          <div
+            <div
+            id="navigator-teaser"
+            style="
+              position: relative;
+              width: 40px;
+              height: 40px;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              /* Пряма команда: спустити на 20 пікселів вниз */
+              transform: translateY(20px);
+              margin: -10px auto 15px auto;
+            "
+          >
+            <div class="sun-ring-nav" style="animation-delay: 0s"></div>
+            <div class="sun-ring-nav" style="animation-delay: 1.5s"></div>
+
+            <button
+              id="sun-main-btn"
+              class="sun-button-nav"
+              style="
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                /* Гнучкий шрифт: для коротких мов 11px, для довгих (німецька) стиснеться сам */
+                font-size: clamp(7.5px, 2vw, 8.5px);
+                line-height: 1;
+                padding: 2px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                word-wrap: break-word;
+                hyphens: auto;
+                box-sizing: border-box;
+                overflow: hidden;
+              "
+              onclick="event.stopPropagation(); alert(texts[currentLang].sunAlert)"
+            >
+              ВКЛЮЧИ<br />СВІТЛО
+            </button>
+          </div>
+          <div class="symbol-wrap">
+            <span class="planet">🌍</span><span class="dove">🕊️</span>
+          </div>
+
+          <button
+            class="restart-btn"
+            id="restart-txt"
+            onclick="event.stopPropagation(); restartManifesto()"
+          >
+            ТВОРИТИ МИР ЗНОВУ
+            <svg class="btn-drop-svg" viewBox="0 0 24 24">
+              <path
+                d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"
+              ></path>
+            </svg>
+          </button>
+
+          <button
+            class="restart-btn"
+            style="border-color: #66ccff; color: #66ccff; margin-top: -21px"
+            onclick="event.stopPropagation(); shareManifesto(event)"
+          >
+            ПОДІЛИТИСЯ З 5 ДРУЗЯМИ
+            <span style="font-size: 13px; vertical-align: middle">🤝</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <audio id="bg-audio" src="./era.ameno.mp3" preload="auto" loop></audio>
+    <audio
+      id="thunder-audio"
+      src="./mixkit-fast-thunder-whoosh-1293.wav"
+      preload="auto"
+    ></audio>
+
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyD2SJpr9TcBZ6dtb9JFCl-Ljc1eXeDXiAU",
+        authDomain: "globalrightsdefender.firebaseapp.com",
+        // ПЕРЕВІР ЦЕ ПОСИЛАННЯ В КОНСОЛІ Realtime Database:
+        databaseURL:
+          "https://globalrightsdefender-default-rtdb.firebaseio.com/",
+        projectId: "globalrightsdefender",
+        storageBucket: "globalrightsdefender.firebasestorage.app",
+        messagingSenderId: "559560028922",
+        appId: "1:559560028922:web:c5aca066d26261e3a88f43",
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.database();
+      const statsRef = db.ref("stats/meditations");
+
+      // Слухач бази: оновлює цифру 45 на реальну автоматично
+      statsRef.on("value", (snapshot) => {
+        const count = snapshot.val() || 0;
+        const countDisplay = document.getElementById("count-num");
+        if (countDisplay) countDisplay.innerText = count;
+      });
+
+      // Функція для запису +1
+      function incrementStats() {
+        statsRef.transaction((current) => (current || 0) + 1);
+      }
+      const texts = {
+        uk: {
+          instr: "ДОТОРКНИСЬ ДО МАЙБУТНЬОГО.<br>ПРИКЛАДИ ПАЛЕЦЬ І ТРИМАЙ.",
+          l1: "Я ВІЛЬНИЙ НЕ ВБИВАТИ",
+          l2: "МОЯ МІСІЯ — ЩАСЛИВЕ МАЙБУТНЄ ДІТЕЙ ПЛАНЕТИ",
+          l3: "МІЙ ВИБІР — ЖИТТЯ, МІЙ ШЛЯХ — ЛЮБОВ",
+          restart: "ТВОРИТИ МИР ЗНОВУ",
+          share: "ПОДІЛИТИСЯ З 5 ДРУЗЯМИ",
+          stats: "Глобальних медитацій:",
+          manifesto:
+            "МАНІФЕСТ ГЛОБАЛЬНИХ ПРАВ ЛЮДИНИ (ЛЕГАЛЬНІ ПАТРІОТИ ПЛАНЕТИ): Я вільний не вбивати — моя місія — щасливе майбутнє дітей Планети.",
+          dir: "ltr",
+          sunBtn: "ВКЛЮЧИ<br>СВІТЛО",
+          sunAlert: "Сонце Навігатор: Прототип активовано. Світло скоро засяє!",
+        },
+        ru: {
+          instr: "ПРИКОСНИСЬ К БУДУЩЕМУ.<br>ПРИЛОЖИ ПАЛЕЦ И ДЕРЖИ.",
+          l1: "Я СВОБОДЕН НЕ УБИВАТЬ",
+          l2: "МОЯ МИССИЯ — СЧАСТЛИВОЕ БУДУЩЕЕ ДЕТЕЙ ПЛАНЕТЫ",
+          l3: "МОЙ ВЫБОР — ЖИЗНЬ, МОЙ ПУТЬ — ЛЮБОВЬ",
+          restart: "ТВОРИТЬ МИР ВНОВЬ",
+          share: "ПОДЕЛИТЬСЯ С 5 ДРУЗЬЯМИ",
+          stats: "Глобальных медитаций:",
+          manifesto:
+            "МАНИФЕСТ ГЛОБАЛЬНЫХ ПРАВ ЧЕЛОВЕКА (ЛЕГАЛЬНЫЕ ПАТРИОТЫ ПЛАНЕТЫ): Я свободен не убивать — моя миссия — счастливое будущее детей Планеты.",
+          dir: "ltr",
+          sunBtn: "ВКЛЮЧИ<br>СВЕТ",
+          sunAlert:
+            "Солнце Навигатор: Прототип активирован. Свет скоро воссияет!",
+        },
+        en: {
+          instr: "TOUCH THE FUTURE.<br>PRESS AND HOLD YOUR FINGER.",
+          l1: "I AM FREE NOT TO KILL",
+          l2: "MY MISSION IS THE HAPPY FUTURE OF THE CHILDREN OF THE PLANET",
+          l3: "MY CHOICE IS LIFE, MY PATH IS LOVE",
+          restart: "CREATE PEACE AGAIN",
+          share: "SHARE WITH 5 FRIENDS",
+          stats: "Global meditations:",
+          manifesto:
+            "MANIFESTO OF GLOBAL HUMAN RIGHTS (LEGAL PATRIOTS OF THE PLANET): I am free not to kill — my mission is the happy future of the children of the Planet.",
+          dir: "ltr",
+          sunBtn: "TURN ON<br>LIGHT",
+          sunAlert:
+            "Sun Navigator: Prototype activated. Light will shine soon!",
+        },
+        de: {
+          instr: "BERÜHRE DIE ZUKUNFT.<br>FINGER AUFLEGEN UND HALTEN.",
+          l1: "ICH BIN FREI, NICHT ZU TÖTEN",
+          l2: "MEINE MISSION IST EINE GLÜCKLICHE ZUKUNFT FÜR DIE KINDER DES PLANETEN",
+          l3: "MEINE WAHL IST LEBEN, MEIN WEG IST LIEBE",
+          restart: "FRIEDEN NEU SCHAFFEN",
+          share: "MIT 5 FREUNDEN TEILEN",
+          stats: "Globale Meditationen:",
+          manifesto:
+            "MANIFEST DER GLOBALEN MENSCHENRECHTE (LEGALE PATRIOTEN DES PLANETEN): Ich bin frei, nicht zu töten — meine Mission ist die glückliche Zukunft der Kinder des Planeten.",
+          dir: "ltr",
+          sunBtn: "LICHT<br>AN",
+          sunAlert:
+            "Sonnennavigator: Prototyp aktiviert. Das Licht wird bald scheinen!",
+        },
+        es: {
+          instr: "TOCA EL FUTURO.<br>PRESIONA Y MANTÉN TU DEDO.",
+          l1: "SOY LIBRE DE NO MATAR",
+          l2: "MI MISIÓN ES EL FUTURO FELIZ DE LOS NIÑOS DEL PLANETA",
+          l3: "MI ELECCIÓN ES VIDA, MI CAMINO ES AMOR",
+          restart: "CREAR PAZ DE NUEVO",
+          share: "COMPARTIR CON 5 AMIGOS",
+          stats: "Meditaciones globales:",
+          manifesto:
+            "MANIFIESTO GLOBAL DE DERECHOS HUMANOS (PATRIOTAS LEGALES DEL PLANETA): Soy libre de no matar — mi misión es el futuro feliz de los niños del Planeta.",
+          dir: "ltr",
+          sunBtn: "LUZ<br>ON",
+          sunAlert:
+            "Navegador Solar: Prototipo activado. ¡La luz brillará pronto!",
+        },
+        zh: {
+          instr: "触碰未来。<br>长按手指。",
+          l1: "我有不杀戮的自由",
+          l2: "我的使命是星球孩子们的幸福未来",
+          l3: "我的选择是生命，我的道路是爱",
+          restart: "再次创造和平",
+          share: "与5位朋友分享",
+          stats: "全球冥想次数:",
+          manifesto:
+            "人权全球宣言（星球合法爱国者）：我有不杀戮的自由 — 我的使命是星球孩子们的幸福未来。",
+          dir: "ltr",
+          sunBtn: "開啟<br>光明",
+          sunAlert: "太陽導航儀：原型已激活。光芒即將閃耀！",
+        },
+        ja: {
+          instr: "未来に触れてください。<br>指を長押しします。",
+          l1: "私には殺さない自由がある",
+          l2: "私の使命は惑星の子どもたちの幸せな未来です",
+          l3: "私の選択は命、私の道は愛です",
+          restart: "再び平和を創る",
+          share: "5人の友人と共有する",
+          stats: "世界的な瞑想:",
+          manifesto:
+            "世界人権宣言（惑星の法的愛国者）：私は殺さない自由がある — 私の使命は惑星の子どもたちの幸せな未来です。",
+          dir: "ltr",
+          sunBtn: "光を<br>灯す",
+          sunAlert:
+            "サンナビゲーター：プロトタイプが有効になりました。まもなく光が輝きます！",
+        },
+        ar: {
+          instr: "المس المستقبل.<br>اضغط مع الاستمرار بإصبعك.",
+          l1: "أنا حر في عدم القتل",
+          l2: "مهمتي هي المستقبل السعيد لأطفال الكوكب",
+          l3: "خياري هو الحياة، طريقي هو الحب",
+          restart: "صنع السلام من جديد",
+          share: "شارك مع 5 أصدقاء",
+          stats: "التأملات العالمية:",
+          manifesto:
+            "الإعلان العالمي لحقوق الإنسان (الوطنيون القانونيون للكوكب): أنا حر في عدم القتل — مهمتي هي المستقبل السعيد لأطفال الكوكب.",
+          dir: "rtl", // Ставимо кому тут
+          sunBtn: "شغل<br>النور", // Справа наліво текст сам вирівняється
+          sunAlert: "ملاح الشمس: تم تفعيل النموذج الأولي. النور سيشرق قريباً!",
+        },
+      }; // <-- ОСЬ ЦЯ ДУЖКА БУЛА ПРОПУЩЕНА! Тепер об'єкт texts закритий.
+      function setLang(lang) {
+        document
+          .querySelectorAll(".lang-btn")
+          .forEach((b) => b.classList.remove("active"));
+        // Знаходимо кнопку за назвою мови в onclick
+        const allBtns = document.querySelectorAll(".lang-btn");
+        allBtns.forEach((b) => {
+          if (b.getAttribute("onclick").includes("'" + lang + "'")) {
+            b.classList.add("active");
+          }
+        });
+
+        const data = texts[lang];
+        document.body.style.direction = data.dir;
+        document.getElementById("instr").innerHTML = data.instr;
+        document.getElementById("l1").innerText = data.l1;
+        document.getElementById("l2").innerText = data.l2;
+        document.getElementById("l3").innerText = data.l3;
+        document.getElementById("restart-txt").firstChild.textContent =
+          data.restart + " ";
+        document.getElementById("stats-counter").firstChild.textContent =
+          data.stats;
+      }
+      // Тепер ідуть твої зірки (Star Field)
+      const starField = document.getElementById("star-field");
+      for (let i = 0; i < 115; i++) {
+        const star = document.createElement("div");
+        star.className = "star";
+        const size = Math.random() * 2.8 + 1 + "px";
+        star.style.width = size;
+        star.style.height = size;
+        star.style.left = Math.random() * 100 + "%";
+        star.style.top = Math.random() * 100 + "%";
+        star.style.animationDuration = Math.random() * 3 + 1.5 + "s";
+        starField.appendChild(star);
+      }
+
+      const logo = document.getElementById("human-rights-logo");
+      const audio = document.getElementById("bg-audio");
+      const thunder = document.getElementById("thunder-audio");
+      let timer;
+      let isBoomed = false; // Твоя нова змінна-перемикач
+      function createRipple() {
+        [0, 650, 1300].forEach((delay) => {
+          setTimeout(() => {
+            const r = document.createElement("div");
+            r.className = "ripple";
+            document.getElementById("ripple-anchor").appendChild(r);
+            setTimeout(() => r.remove(), 2500);
+          }, delay);
+        });
+      }
+
+      function startAction(e) {
+        if (e.cancelable) e.preventDefault();
+
+        if (isBoomed) {
+          if (audio.paused) audio.play();
+          else audio.pause();
+          return;
+        }
+
+        document.body.classList.add("loading");
+
+        // Скидаємо звук на початок, щоб він синхронився з лінією
+        audio.currentTime = 0;
+        audio.play();
+        // Короткий, м'який "тук-тук" (як серцебиття)
+        if (navigator.vibrate) {
+          navigator.vibrate([40, 30, 40]);
+        }
+        const circle = document.querySelector(".progress-ring__circle");
+        if (circle) {
+          // 1. Спочатку переконуємось, що лінія в початковій точці
+          circle.style.transition = "none";
+          circle.style.strokeDashoffset = "628.3";
+
+          // 2. Даємо браузеру мить "продихнути" (через 50 мс)
+          setTimeout(() => {
+            circle.style.transition = "stroke-dashoffset 3.2s linear";
+            circle.style.strokeDashoffset = "0";
+          }, 50);
+        }
+
+        createRipple();
+        timer = setTimeout(boom, 3200);
+        document.getElementById("stats-counter").style.opacity = "0";
+      }
+
+      function stopAction() {
+        if (isBoomed) return;
+
+        clearTimeout(timer);
+        document.body.classList.remove("loading");
+        audio.pause();
+
+        // --- ОНОВЛЕНИЙ БЛОК: ПОВЕРТАЄМО "ЗМІЙКУ" ---
+        const circle = document.querySelector(".progress-ring__circle");
+        if (circle) {
+          // Замість "none" ставимо час повернення (наприклад, 0.8 секунди)
+          circle.style.transition =
+            "stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1)";
+          circle.style.strokeDashoffset = "628.3";
+        }
+        // ------------------------------------------
+
+        document.getElementById("stats-counter").style.opacity = "1";
+      }
+
+      function boom() {
+        isBoomed = true;
+        thunder.play();
+
+        incrementStats(); // <--- ЦЕЙ РЯДОК ПЕРЕДАЄ СИГНАЛ У БАЗУ
+
+        const f = document.getElementById("flash");
+        f.classList.add("star-birth");
+        f.style.opacity = "1";
+
+        const circle = document.querySelector(".progress-ring__circle");
+        if (circle) {
+          circle.style.transition = "none";
+          circle.style.strokeDashoffset = "628.3";
+        }
+
+        setTimeout(() => {
+          // 1. Прибираємо спалах
+          f.style.transition = "opacity 2.5s";
+          f.style.opacity = "0";
+          f.style.pointerEvents = "none";
+
+          // 2. Одразу повертаємо статистику (робимо напівпрозорою)
+          const stats = document.getElementById("stats-counter");
+          if (stats) {
+            stats.style.opacity = "0.4"; // Вона є, але не відволікає
+          }
+
+          document.getElementById("hand-container").style.display = "none";
+          document.getElementById("manifesto").style.display = "flex";
+
+          // 3. АКТИВУЄМО ПАУЗУ ВЖЕ ЗАРАЗ (не чекаємо 8 секунд)
+          const manif = document.getElementById("manifesto");
+          if (manif) {
+            manif.style.zIndex = "9999";
+            manif.style.pointerEvents = "auto";
+            manif.onclick = startAction;
+          }
+
+          // Поступова поява рядків маніфесту
+          ["l1", "l2", "l3"].forEach((id, i) =>
+            setTimeout(
+              () => document.getElementById(id).classList.add("visible"),
+              600 + i * 2600
+            )
+          );
+
+          // Фінальна поява кнопок і голубки
+          setTimeout(() => {
+            const footer = document.getElementById("footer-ui");
+            if (footer) footer.style.opacity = "1";
+
+            // Робимо статистику знову яскравою в кінці
+            if (stats) stats.style.opacity = "1";
+          }, 7800);
+        }, 150);
+      }
+
+      logo.addEventListener("touchstart", startAction, { passive: false });
+      window.addEventListener("touchend", stopAction);
+      logo.addEventListener("mousedown", startAction);
+      window.addEventListener("mouseup", stopAction);
+      // Визначаємо початкову мову
+      let currentLang = "uk";
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const userLang = navigator.language.slice(0, 2);
+        // Перевіряємо, чи є мова в нашому списку texts
+        if (texts.hasOwnProperty(userLang)) {
+          currentLang = userLang;
+        } else {
+          currentLang = "uk"; // Якщо мови немає — лишаємо українську
+        }
+        setLang(currentLang);
+      });
+
+      // Фінальна функція перемикання з пам'яттю мови
+      function setLang(lang) {
+        currentLang = lang;
+
+        // 1. Оновлення кнопок мов (підсвітка)
+        document.querySelectorAll(".lang-btn").forEach((b) => {
+          b.classList.remove("active");
+          const btnClick = b.getAttribute("onclick") || "";
+          if (btnClick.includes("'" + lang + "'")) {
+            b.classList.add("active");
+          }
+        }); // <-- ТУТ ЗАКІНЧИВСЯ ЦИКЛ ДЛЯ КНОПОК
+        // 2. ОНОВЛЮЄМО ТЕКСТ НА КНОПЦІ СОНЦЯ (СТАВИМО ТУТ)
+        const sunBtnElement = document.getElementById("sun-main-btn");
+        if (sunBtnElement) {
+          sunBtnElement.innerHTML = texts[lang].sunBtn;
+        }
+        const data = texts[lang];
+        document.body.style.direction = data.dir;
+        document.getElementById("instr").innerHTML = data.instr;
+        document.getElementById("l1").innerText = data.l1;
+        document.getElementById("l2").innerText = data.l2;
+        document.getElementById("l3").innerText = data.l3;
+        document.getElementById("stats-counter").firstChild.textContent =
+          data.stats;
+
+        // 2. Оновлення Рестарту + захист від пробиття кліку на фон
+        const restartBtn = document.getElementById("restart-txt");
+        if (restartBtn) {
+          restartBtn.firstChild.textContent = data.restart + " ";
+          restartBtn.onclick = (e) => {
+            e.stopPropagation(); // Зупиняємо подію тут
+            restartManifesto();
+          };
+        }
+
+        // 3. Оновлення Шарінгу + захист від пробиття кліку на фон
+        const shareBtn = document.querySelector(
+          "#footer-ui .restart-btn:last-child"
+        );
+        if (shareBtn) {
+          shareBtn.innerHTML =
+            data.share +
+            ' <span style="font-size: 13px; vertical-align: middle">🤝</span>';
+          shareBtn.onclick = (e) => {
+            e.stopPropagation(); // Зупиняємо подію тут
+            shareManifesto(e);
+          };
+        }
+      } // <--- Оце і є той самий 705-й рядок, кінець функції
+      function shareManifesto(event) {
+        if (event) event.stopPropagation();
+
+        const shareUrl = window.location.href;
+        const currentData = texts[currentLang]; // Беремо дані поточної мови
+
+        const shareData = {
+          title: "Global Rights Defender",
+          text:
+            currentData.manifesto + // Використовуємо повний текст маніфесту
+            "\n\n" +
+            currentData.l1 +
+            " — " +
+            currentData.l2 +
+            "\n\nВключи світло разом з нами: Сонце Навігатор скоро!",
+          url: shareUrl,
+        };
+
+        if (navigator.share) {
+          navigator.share(shareData).catch(() => {
+            copyFallback(shareUrl);
+          });
+        } else {
+          copyFallback(shareUrl);
+        }
+      }
+
+      // Допоміжна функція, щоб не дублювати код
+      function copyFallback(url) {
+        navigator.clipboard.writeText(url);
+        // Маленький алерт, щоб ти зрозумів, що копіювання спрацювало
+        alert(currentLang === "uk" ? "Скопійовано!" : "Copied!");
+      }
+      function restartManifesto() {
+        // 1. ПРИМУСОВО вбиваємо всі активні процеси
+        clearTimeout(timer);
+        isBoomed = false;
+        // --- ДОДАЙ ЦЕЙ БЛОК ДЛЯ ОЧИЩЕННЯ СПАЛАХУ ---
+        const f = document.getElementById("flash");
+        if (f) {
+          f.classList.remove("star-birth"); // Забираємо ефект народження
+          f.style.transition = "none"; // Вимикаємо анімацію на мить
+          f.style.opacity = "0"; // Робимо його повністю невидимим
+        }
+        // ------------------------------------------
+        // 2. Скидаємо звук і статус завантаження
+        audio.pause();
+        audio.currentTime = 0;
+        document.body.classList.remove("loading");
+
+        // 3. Скидаємо лінію (Progress Ring)
+        const circle = document.querySelector(".progress-ring__circle");
+        if (circle) {
+          circle.style.transition = "none";
+          circle.style.strokeDashoffset = "628.3";
+        }
+
+        // 4. Повертаємо екрани
+        document.getElementById("hand-container").style.display = "flex";
+        document.getElementById("manifesto").style.display = "none";
+
+        // 5. Оновлюємо мову (тепер це безпечно)
+        setLang(currentLang);
+
+        // 6. Чистимо анімації тексту
+        ["l1", "l2", "l3"].forEach((id) => {
+          document.getElementById(id).classList.remove("visible");
+        });
+
+        document.getElementById("footer-ui").style.opacity = "0";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    </script>
+    <script>
+      function handleDropClick() {
+        const shareMessage = "Маніфест активовано! 💧 Поділися з 5 друзями.";
+
+        if (navigator.share) {
+          navigator
+            .share({
+              title: "Digital Manifesto",
+              text: shareMessage,
+              url: window.location.href,
+            })
+            .catch(console.error);
+        } else {
+          alert(shareMessage);
+        }
+      }
+    </script>
+  </body>
+</html>
